@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leverage Local Mock Portal</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #FBF9F1;
+            color: #1B1C17;
+            padding: 24px;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+        .container {
+            width: 100%;
+            max-width: 400px;
+            background-color: #ffffff;
+            border-radius: 24px;
+            padding: 28px;
+            box-shadow: 0 4px 12px rgba(27, 28, 23, 0.05);
+            border: 1px solid #E4E3DA;
+            transition: all 0.3s ease;
+        }
+        h2 {
+            margin-top: 0;
+            font-size: 20px;
+            font-weight: 600;
+            color: #1B1C17;
+        }
+        p {
+            font-size: 13px;
+            color: #46483C;
+            line-height: 1.5;
+        }
+        .form-group {
+            margin-bottom: 16px;
+        }
+        label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: #46483C;
+            margin-bottom: 6px;
+        }
+        input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px 16px;
+            border: 1px solid #E4E3DA;
+            border-radius: 12px;
+            font-size: 14px;
+            background-color: #FBF9F1;
+            color: #1B1C17;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        input:focus {
+            border-color: #556500;
+        }
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background-color: #556500;
+            color: #ffffff;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            margin-top: 8px;
+            transition: background-color 0.2s;
+        }
+        .btn:hover {
+            background-color: #445100;
+        }
+        .btn:active {
+            background-color: #333D00;
+        }
+        .status-badge {
+            display: inline-block;
+            background-color: #E4E9CC;
+            color: #1A1E00;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+        }
+        .success-bg {
+            background-color: #DCE7B9;
+            color: #1A1E00;
+            padding: 16px;
+            border-radius: 16px;
+            margin-top: 16px;
+            font-size: 14px;
+            font-weight: 500;
+            border-left: 4px solid #556500;
+        }
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container" id="portal-card">
+    <!-- State 1: Mock Secure Login -->
+    <div id="login-state">
+        <span class="status-badge">Step 1 of 3: Verification Portal</span>
+        <h2>Secure Local Authentication</h2>
+        <p>This page runs completely in an isolated off-line environment as a mock target site to verify secure credentials injection.</p>
+        
+        <div class="form-group">
+            <label for="username">Access Key Identifier</label>
+            <input type="text" id="username" placeholder="Username / Email">
+        </div>
+        
+        <div class="form-group">
+            <label for="password">Account Secret Key</label>
+            <input type="password" id="password" placeholder="Passcode">
+        </div>
+        
+        <button class="btn" id="login-submit-btn">Continue to Dashboard</button>
+    </div>
+
+    <!-- State 2: Dynamic Cancellation Portal Dashboard (Loaded after Mutation click) -->
+    <div id="dashboard-state" class="hidden">
+        <span class="status-badge" style="background-color: #DCE7B9;">Step 2 of 3: Account Control</span>
+        <h2>Cancellation &amp; Admin Dashboard</h2>
+        <p>Access Key validated. Use the button below to confirm the autonomous service cancellation protocol.</p>
+        
+        <button class="btn" id="confirm-cancel-btn" style="background-color: #A4A698;">Initiate Plan Cancellation</button>
+    </div>
+
+    <!-- State 3: Final Scraped Status (Loaded dynamically) -->
+    <div id="success-state" class="hidden">
+        <span class="status-badge" style="background-color: #556500; color: #ffffff;">Step 3 of 3: Completed</span>
+        <h2>Transaction Log Successfully Saved</h2>
+        <div class="success-bg" id="success-message">
+            Subscription successfully terminated! Confirmation Code: LVRG-9843-0X
+        </div>
+        <p>On-device scraping runtime successfully extracted this terminal outcome record.</p>
+    </div>
+</div>
+
+<script>
+    // Simulate Single-Page App Dynamic DOM Mutation transitions
+    const loginSubmitBtn = document.getElementById('login-submit-btn');
+    const confirmCancelBtn = document.getElementById('confirm-cancel-btn');
+    const loginState = document.getElementById('login-state');
+    const dashboardState = document.getElementById('dashboard-state');
+    const successState = document.getElementById('success-state');
+
+    // Bridge logs to Native console helper
+    function logToNative(msg) {
+        if (window.NativeBridge && window.NativeBridge.log) {
+            window.NativeBridge.log(msg);
+        } else {
+            console.log(msg);
+        }
+    }
+
+    loginSubmitBtn.addEventListener('click', () => {
+        const u = document.getElementById('username').value;
+        const p = document.getElementById('password').value;
+        
+        logToNative('User clicked login button. Verifying inputs for ' + u);
+        
+        if (!u || !p) {
+            alert('Please fill in both fields.');
+            return;
+        }
+        
+        // Simulating mutation delay
+        loginSubmitBtn.innerHTML = "Authenticating secure key...";
+        loginSubmitBtn.disabled = true;
+        
+        setTimeout(() => {
+            loginState.classList.add('hidden');
+            dashboardState.classList.remove('hidden');
+            logToNative('DOM mutated: dashboard-state visible');
+        }, 1200);
+    });
+
+    confirmCancelBtn.addEventListener('click', () => {
+        logToNative('User clicked cancel subscription button.');
+        confirmCancelBtn.innerHTML = "Processing request on ledger...";
+        confirmCancelBtn.disabled = true;
+
+        setTimeout(() => {
+            dashboardState.classList.add('hidden');
+            successState.classList.remove('hidden');
+            logToNative('DOM mutated: success-state visible');
+        }, 1500);
+    });
+</script>
+
+</body>
+</html>
